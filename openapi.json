@@ -399,7 +399,7 @@
           "DomainUsers"
         ],
         "summary": "List domain users",
-        "description": "Lists all sub-users under the authenticated user's domain. Use `global=yes` to list all users sharing the same SIP domain.",
+        "description": "Lists the users you manage, one page at a time; the next page's cursor comes back in the X-Next-Token response header (absent on the last page). Filter with q (or search) and plan.",
         "operationId": "listDomainUsers",
         "parameters": [
           {
@@ -535,14 +535,6 @@
           },
           {
             "$ref": "#/components/parameters/id"
-          },
-          {
-            "name": "global",
-            "in": "query",
-            "schema": {
-              "type": "string"
-            },
-            "description": "Set to 'yes' for domain-wide lookup by UserId"
           }
         ],
         "responses": {
