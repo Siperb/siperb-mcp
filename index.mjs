@@ -22,7 +22,9 @@ for (const [path, methods] of Object.entries(spec.paths)) {
       description: op.description || "",
       parameters: op.parameters || [],
       requestBody: op.requestBody || null,
-      security: op.security || null,
+      responses: op.responses || {},
+      // An operation without its own security uses the spec-wide default (the session token).
+      security: op.security || spec.security || null,
     });
   }
 }
@@ -87,9 +89,23 @@ server.tool(
 
     if (ep.requestBody) {
       parts.push("", "## Request Body");
-      const schema = ep.requestBody.content?.["application/json"]?.schema;
-      if (schema) {
+      for (const [contentType, content] of Object.entries(ep.requestBody.content || {})) {
+        const schema = content.schema?.$ref ? resolveRef(content.schema.$ref) : content.schema;
+        if (!schema) continue;
+        if (contentType !== "application/json") parts.push(`Content-Type: \`${contentType}\``);
+        if (Array.isArray(schema.required) && schema.required.length > 0) {
+          parts.push(`Required fields: ${schema.required.map(f => "`" + f + "`").join(", ")}`);
+        }
         parts.push("```json", JSON.stringify(schema.example || schema.properties || schema, null, 2), "```");
+      }
+    }
+
+    const responseCodes = Object.entries(ep.responses);
+    if (responseCodes.length > 0) {
+      parts.push("", "## Responses");
+      for (const [code, response] of responseCodes) {
+        const r = response.$ref ? resolveRef(response.$ref) : response;
+        parts.push(`- **${code}**: ${r?.description || ""}`);
       }
     }
 
@@ -139,14 +155,32 @@ server.tool(
       } catch {
         responseText = text;
       }
+      const hint = errorHint(res.status, text, path);
       return {
-        content: [{ type: "text", text: `HTTP ${res.status} ${res.statusText}\n\n${responseText}` }],
+        content: [{ type: "text", text: `HTTP ${res.status} ${res.statusText}\n\n${responseText}` + (hint ? `\n\nHint: ${hint}` : "") }],
       };
     } catch (err) {
       return { content: [{ type: "text", text: `Request failed: ${err.message}` }], isError: true };
     }
   }
 );
+
+// API Gateway's own 401/403 replies all look alike; say what each one actually means.
+function errorHint(status, text, path) {
+  if (status !== 401 && status !== 403) return "";
+  if (text.includes("Missing Authentication Token")) {
+    return "This route or method does not exist (it is not an auth problem). Paths are case-sensitive and almost all start with /Users/{uID}/ — check list_endpoints.";
+  }
+  if (text.includes("explicit deny") || (status === 401 && text.includes("Unauthorized"))) {
+    return path.startsWith("/Users/")
+      ? "The session token was not accepted. Call POST /Login with your PAT and pass the returned SessionToken as the token."
+      : "This route is not for users (it needs Siperb's internal credentials), or the session token was not accepted. User routes start with /Users/{uID}/.";
+  }
+  if (text.includes("User not allowed")) {
+    return "The {uID} in the path must be your own UserId (from POST /Login). To act for a user you manage, use /Users/{uID}/DomainUsers/{id}/...";
+  }
+  return "";
+}
 
 function resolveRef(ref) {
   const parts = ref.replace("#/", "").split("/");

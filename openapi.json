@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Siperb API",
-    "description": "Siperb SIP/VoIP platform API. Manages users, devices, SIP connections, address books, voicemail, personal access tokens, domain users, provisioning, support tickets, messaging, the message stream, white-label applications, domain branding, mailers, assets and integration pages.\n\nAuthentication: Most endpoints require `X-Api-Key: <sessionToken>` header. Use `POST /Login` with a PAT (Personal Access Token) in the `Authorization: Bearer <token>` header to obtain a session token.",
+    "description": "Siperb SIP/VoIP platform API. Manages users, devices, SIP connections, address books, voicemail, personal access tokens, domain users, provisioning, support tickets, messaging, the message stream, white-label applications, domain branding, mailers, assets and integration pages.\n\nAuthentication: Most endpoints require `X-Api-Key: <sessionToken>` header. Use `POST /Login` with a PAT (Personal Access Token) in the `Authorization: Bearer <token>` header to obtain a session token.\n\n## Common errors\n- `403 {\"message\":\"Missing Authentication Token\"}` — the route or method does not exist. It is not an authentication problem: check the path (case-sensitive; user routes start with `/Users/{uID}/`) and the method.\n- `401 Unauthorized` or `403 \"...explicit deny...\"` — the session token was missing or not accepted (log in again with `POST /Login`), or the route is internal to Siperb and not available to users (e.g. anything under `/Domain/` or `/Integrations/`).\n- `403 {\"errorMessage\":\"User not allowed.\"}` — `{uID}` must be your own UserId. To act for a user you manage, use `/Users/{uID}/DomainUsers/{id}/...`.\n- Branding, Integration Pages, Mailers and Assets also need a Reseller or White-label plan and a domain the account has claimed and owns.",
     "version": "2.0.0",
     "contact": {
       "name": "Siperb",
@@ -4604,6 +4604,9 @@
                     }
                   }
                 }
+              },
+              "example": {
+                "Flagged": true
               }
             }
           }
@@ -5114,6 +5117,12 @@
                     "description": "Page JavaScript (max 256 KB)"
                   }
                 }
+              },
+              "example": {
+                "Title": "Support",
+                "Description": "How to reach us",
+                "content": "<h1>Need help?</h1>",
+                "script": "console.log('Support page loaded');"
               }
             }
           }
@@ -5305,6 +5314,10 @@
                     "description": "Page JavaScript (max 256 KB)"
                   }
                 }
+              },
+              "example": {
+                "Title": "Support",
+                "content": "<h1>Need help?</h1>"
               }
             }
           }
@@ -5553,6 +5566,12 @@
                     "description": "Page JavaScript (max 256 KB)"
                   }
                 }
+              },
+              "example": {
+                "Title": "Support",
+                "Description": "How to reach us",
+                "content": "<h1>Need help?</h1>",
+                "script": "console.log('Support page loaded');"
               }
             }
           }
@@ -5750,6 +5769,10 @@
                     "description": "Page JavaScript (max 256 KB)"
                   }
                 }
+              },
+              "example": {
+                "Title": "Support",
+                "content": "<h1>Need help?</h1>"
               }
             }
           }
@@ -6154,6 +6177,9 @@
                     "description": "Up to 5 addresses. Not accepted on Voicemail"
                   }
                 }
+              },
+              "example": {
+                "Subject": "You have a new voicemail"
               }
             }
           }
@@ -6384,7 +6410,8 @@
                     "description": "Sender display name, 1-64 characters: letters, digits, spaces and ! # & ' + - _ only"
                   }
                 }
-              }
+              },
+              "example": {}
             }
           }
         },
@@ -6690,6 +6717,9 @@
                     "description": "Up to 5 addresses. Not accepted on Voicemail"
                   }
                 }
+              },
+              "example": {
+                "Subject": "You have a new voicemail"
               }
             }
           }
@@ -6926,7 +6956,8 @@
                     "description": "Sender display name, 1-64 characters: letters, digits, spaces and ! # & ' + - _ only"
                   }
                 }
-              }
+              },
+              "example": {}
             }
           }
         },
@@ -7525,6 +7556,9 @@
                     "description": "Save only if the file still has this ETag"
                   }
                 }
+              },
+              "example": {
+                "Content": "body { color: #222; }"
               }
             }
           }
@@ -8383,6 +8417,9 @@
                     "description": "Save only if the file still has this ETag"
                   }
                 }
+              },
+              "example": {
+                "Content": "body { color: #222; }"
               }
             }
           }
@@ -8878,6 +8915,9 @@
                   "nullable": true
                 },
                 "description": "Flat map of string values. A key sent as null is removed (an empty string also removes any key listed here). Other keys are stored as plain strings."
+              },
+              "example": {
+                "SnapTitle": "Acme Phone"
               }
             }
           }
@@ -9122,6 +9162,9 @@
                   "nullable": true
                 },
                 "description": "Flat map of string values. A key sent as null is removed (an empty string also removes any key listed here). Other keys are stored as plain strings."
+              },
+              "example": {
+                "SnapTitle": "Acme Phone"
               }
             }
           }
